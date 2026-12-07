@@ -254,31 +254,18 @@
 
 <script>
 (function () {
-  // espera o snippet (window.lck) ficar pronto
-  function whenReady(cb) {
-    var n = 0, t = setInterval(function () {
-      if (window.lck && window.lck.id) { clearInterval(t); cb(); }
-      else if (++n > 40) clearInterval(t); // desiste após ~6s
-    }, 150);
-  }
-  whenReady(function () {
-    var links = document.querySelectorAll('a[href*="pay.wiapy.com"]');
-    links.forEach(function (a) {
-      // 1) injeta o utm_content (= trck_user_id) na URL do checkout
-      try {
-        var u = new URL(a.href);
-        u.searchParams.set('utm_content', window.lck.id);
-        a.href = u.toString();
-      } catch (e) {}
-      // 2) dispara InitiateCheckout no clique (value opcional via data-value)
-      a.addEventListener('click', function () {
-        var v = parseFloat(a.getAttribute('data-value'));
-        var params = { currency: 'BRL' };
-        if (!isNaN(v)) params.value = v;
-        window.lck.track('InitiateCheckout', params);
-      });
-    });
-  });
+  function withLck(cb){var n=0,t=setInterval(function(){if(window.lck&&window.lck.id){clearInterval(t);cb();}else if(++n>60)clearInterval(t);},150);}
+  function isCheckout(a){return a&&a.href&&a.href.indexOf('hotmart.com')>-1;}
+  function inject(a){try{var u=new URL(a.href);u.searchParams.set('sck',window.lck.id);a.href=u.toString();}catch(e){}}
+  // passada inicial
+  withLck(function(){document.querySelectorAll('a[href*="hotmart.com"]').forEach(function(a){if(isCheckout(a))inject(a);});});
+  // delegacao: pega links criados depois e garante o id no clique
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a') : null;
+    if(!isCheckout(a) || !window.lck || !window.lck.id) return;
+    inject(a);
+    try{ window.lck.track('InitiateCheckout', { currency: 'BRL' }); }catch(e){}
+  }, true);
 })();
 </script>
 
