@@ -299,19 +299,16 @@
 <script>
 (function () {
   function withLck(cb){var n=0,t=setInterval(function(){if(window.lck&&window.lck.id){clearInterval(t);cb();}else if(++n>60)clearInterval(t);},150);}
-  function isCheckout(a){return a&&a.href&&a.href.indexOf('pay.wiapy.com')>-1;}
-  function inject(a){try{var u=new URL(a.href);u.searchParams.set('utm_content',window.lck.id);a.href=u.toString();}catch(e){}}
-  // passada inicial: deixa os hrefs já corretos (bom pro hover/abrir em nova aba)
-  withLck(function(){document.querySelectorAll('a[href*="pay.wiapy.com"]').forEach(inject);});
-  // delegação: pega links adicionados depois e garante o id no clique
+  function isCheckout(a){return a&&a.href&&a.href.indexOf('hotmart.com')>-1;}
+  function inject(a){try{var u=new URL(a.href);u.searchParams.set('sck',window.lck.id);a.href=u.toString();}catch(e){}}
+  // passada inicial
+  withLck(function(){document.querySelectorAll('a[href*="hotmart.com"]').forEach(function(a){if(isCheckout(a))inject(a);});});
+  // delegacao: pega links criados depois e garante o id no clique
   document.addEventListener('click', function(e){
     var a = e.target && e.target.closest ? e.target.closest('a') : null;
     if(!isCheckout(a) || !window.lck || !window.lck.id) return;
     inject(a);
-    var v = parseFloat(a.getAttribute('data-value'));
-    var params = { currency: 'BRL' };
-    if(!isNaN(v)) params.value = v;
-    try{ window.lck.track('InitiateCheckout', params); }catch(e){}
+    try{ window.lck.track('InitiateCheckout', { currency: 'BRL' }); }catch(e){}
   }, true);
 })();
 </script>
